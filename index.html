@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="Dein persönlicher Schwedisch-Vokabeltrainer">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Svenska – Vokabeltrainer</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">S</span><div><strong>svenska</strong><small>dein Schwedischtrainer</small></div></div>
+    <button id="backupBtn" class="quiet-button" title="Lernstand sichern">Sichern ↓</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">HEJ! VÄLKOMMEN TILLBAKA</p>
+      <h1>Ein bisschen Schwedisch.<br><em>Jeden Tag.</em></h1>
+      <p class="muted">Lerne in deinem Tempo – Kapitel für Kapitel.</p>
+      <div class="stats">
+        <div><strong id="statTotal">584</strong><span>Vokabeln</span></div>
+        <div><strong id="statLearned">0</strong><span>Gelernt</span></div>
+        <div><strong id="statDue">0</strong><span>Wiederholen</span></div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Bereiche">
+      <button class="tab active" data-tab="learn">Lernen</button>
+      <button class="tab" data-tab="verbs">Verben</button>
+      <button class="tab" data-tab="list">Wortliste</button>
+      <button class="tab" data-tab="manage">Verwalten</button>
+    </nav>
+
+    <section id="panel-learn" class="panel active">
+      <div class="section-heading"><div><p class="eyebrow">DEINE LERNEINHEIT</p><h2>Vokabeln üben</h2></div></div>
+      <div class="card">
+        <label>Kapitel auswählen</label>
+        <div id="chapterChecks" class="chapter-grid"></div>
+        <div class="two-col">
+          <div><label for="direction">Abfragerichtung</label>
+            <select id="direction"><option value="sv-en">Schwedisch → Englisch</option><option value="en-sv">Englisch → Schwedisch</option><option value="mix">Gemischt</option></select>
+          </div>
+          <div><label for="answerMode">Antwortart</label>
+            <select id="answerMode"><option value="mix">Abwechselnd</option><option value="type">Eintippen</option><option value="mc">Multiple Choice</option></select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div><label for="scope">Vokabelauswahl</label>
+            <select id="scope"><option value="all">Alle ausgewählten</option><option value="new">Nur offene</option><option value="due">Fällige Wiederholungen</option><option value="mistakes">Letzte Fehler</option></select>
+          </div>
+          <div><label for="sessionSize">Fragen pro Runde</label>
+            <select id="sessionSize"><option>10</option><option>20</option><option>30</option><option value="all">Alle</option></select>
+          </div>
+        </div>
+        <button id="startVocab" class="primary full">Lerneinheit starten <span>→</span></button>
+      </div>
+      <div id="quiz" class="card quiz hidden">
+        <div class="quiz-meta"><span id="quizCount">1 / 10</span><span id="quizChapter">Kapitel 1</span></div>
+        <div class="progress-track"><div id="quizProgress"></div></div>
+        <p id="questionHint" class="eyebrow">ÜBERSETZE</p>
+        <h2 id="question" class="question">—</h2>
+        <p id="questionGrammar" class="muted grammar"></p>
+        <div id="typedArea"><input id="answerInput" type="text" autocomplete="off" placeholder="Deine Antwort …"><button id="submitAnswer" class="primary full">Prüfen</button></div>
+        <div id="choices" class="choices hidden"></div>
+        <div id="feedback" class="feedback hidden"></div>
+        <div class="quiz-actions"><button id="skipQuestion" class="text-button">Überspringen</button><button id="endQuiz" class="text-button">Runde beenden</button></div>
+      </div>
+      <div id="quizResult" class="card hidden"></div>
+    </section>
+
+    <section id="panel-verbs" class="panel">
+      <p class="eyebrow">SÄRSKILT FOKUS</p><h2>Verben trainieren</h2>
+      <p class="muted">Hier übst du die Verben aus deinen ausgewählten Kapiteln separat.</p>
+      <div class="card">
+        <label>Kapitel auswählen</label><div id="verbChapterChecks" class="chapter-grid"></div>
+        <div class="two-col">
+          <div><label for="verbDirection">Abfragerichtung</label><select id="verbDirection"><option value="sv-en">Schwedisch → Englisch</option><option value="en-sv">Englisch → Schwedisch</option></select></div>
+          <div><label for="verbMode">Antwortart</label><select id="verbMode"><option value="mix">Abwechselnd</option><option value="type">Eintippen</option><option value="mc">Multiple Choice</option></select></div>
+        </div>
+        <button id="startVerbs" class="primary full">Verben üben <span>→</span></button>
+      </div>
+      <p class="note">Hinweis: Die Tabellen enthalten Grundform und angegebene Grammatikformen. Ein eigenes Konjugationstraining mit Imperativ, Präsens, Präteritum und Supinum können wir ergänzen, sobald die entsprechenden Formen in deiner Liste enthalten sind.</p>
+    </section>
+
+    <section id="panel-list" class="panel">
+      <p class="eyebrow">ÜBERSICHT</p><h2>Deine Wortliste</h2>
+      <div class="card">
+        <input id="searchWords" type="search" placeholder="Vokabel suchen …">
+        <div class="two-col">
+          <select id="filterChapter"><option value="all">Alle Kapitel</option></select>
+          <select id="filterType"><option value="all">Alle Wortarten</option><option>Verb</option><option>Substantiv (Nomen)</option><option>Adjektiv</option><option>Phrase / Ausdruck</option><option>Sonstiges / Partikel</option></select>
+        </div>
+        <div id="wordList" class="word-list"></div>
+      </div>
+    </section>
+
+    <section id="panel-manage" class="panel">
+      <p class="eyebrow">DEINE SAMMLUNG</p><h2>Vokabeln verwalten</h2>
+      <div class="card">
+        <h3>Neue Kapitel importieren</h3>
+        <p class="muted">Importiere deine Excel-Datei (.xlsx) oder eine CSV-Datei. Die Spalten sollten wie in deinen bisherigen Tabellen heißen. Bereits vorhandene Einträge werden anhand von Kapitel + schwedischem Eintrag erkannt.</p>
+        <label class="file-label" for="importFile">Datei auswählen</label><input id="importFile" type="file" accept=".xlsx,.xls,.csv,.json">
+        <div id="importStatus" class="muted small"></div>
+        <hr>
+        <h3>Einzelne Vokabel hinzufügen</h3>
+        <div class="form-grid">
+          <div><label for="newChapter">Kapitel</label><input id="newChapter" type="number" min="1" value="4"></div>
+          <div><label for="newType">Wortart</label><select id="newType"><option>Substantiv (Nomen)</option><option>Verb</option><option>Adjektiv</option><option>Phrase / Ausdruck</option><option>Sonstiges / Partikel</option></select></div>
+          <div class="wide"><label for="newSv">Schwedisch (Original) *</label><input id="newSv" placeholder="t.ex. att läsa" required></div>
+          <div class="wide"><label for="newBase">Grundform</label><input id="newBase" placeholder="läsa"></div>
+          <div class="wide"><label for="newGrammar">Flexion / Grammatik</label><input id="newGrammar" placeholder="läser, läste, läst"></div>
+          <div class="wide"><label for="newEn">Englisch</label><input id="newEn" placeholder="to read"></div>
+          <div class="wide"><label for="newDe">Deutsch (optional)</label><input id="newDe" placeholder="lesen"></div>
+        </div>
+        <button id="addWord" class="primary full">Vokabel hinzufügen</button>
+      </div>
+      <div class="card">
+        <h3>Lernstand sichern</h3><p class="muted">Exportiere deine Vokabeln samt Lernfortschritt als JSON-Datei. So kannst du sie später wiederherstellen oder auf ein anderes Gerät übertragen.</p>
+        <button id="exportBtn" class="secondary full">Backup herunterladen ↓</button>
+        <label class="file-label" for="restoreFile">Backup wiederherstellen</label><input id="restoreFile" type="file" accept=".json">
+      </div>
+      <div class="card"><h3>Hinweis zu deinen Übersetzungen</h3><p class="muted">In den drei Excel-Dateien steht Englisch, aber keine deutsche Übersetzung. Deshalb ist Deutsch zunächst leer. Du kannst deutsche Bedeutungen später direkt ergänzen; danach werden sie beim Abfragen ebenfalls akzeptiert.</p></div>
+    </section>
+  </main>
+  <footer>Byggd för att lära sig lite varje dag. <span>♡</span></footer>
+  <script src="js/vocabulary.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

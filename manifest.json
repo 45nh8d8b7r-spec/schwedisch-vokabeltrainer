@@ -1,0 +1,9 @@
+{
+  "name": "Svenska – Vokabeltrainer",
+  "short_name": "Svenska",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6f2",
+  "theme_color": "#f5f6f2",
+  "lang": "de"
+}
