@@ -21,27 +21,32 @@ function renderQuestion(){if(currentIndex>=queue.length){finish();return}current
 $('quizCount').textContent=`${currentIndex+1} / ${queue.length}`;$('quizChapter').textContent=`Kapitel ${current.chapter}`;$('quizProgress').style.width=`${currentIndex/queue.length*100}%`;
 $('questionHint').textContent=dir==='sv-en'?'ÜBERSETZE INS ENGLISCHE':'ÜBERSETZE INS SCHWEDISCHE';
 $('question').textContent=dir==='sv-en'?current.sv:current.en;$('questionGrammar').textContent=dir==='sv-en'?[current.type,current.grammar&&current.grammar!=='—'?current.grammar:''].filter(Boolean).join(' · '):'';
-$('feedback').classList.add('hidden');
+
 $('feedback').className='feedback hidden';
-$('answerInput').classList.remove('hidden');
-                          $('typedArea').classList.remove('hidden');
-$('answerInput').classList.toggle('hidden',actualMode==='mc');
-                          $('answerInput').disabled=false;
+$('typedArea').classList.toggle('hidden',actualMode==='mc');
+$('answerInput').disabled=false;
 $('answerInput').value='';
-                          $('choices').classList.toggle('hidden',actualMode!=='mc');
-if(actualMode==='mc')renderChoices();else setTimeout(()=>$('answerInput').focus(),80)}
+$('choices').classList.toggle('hidden',actualMode!=='mc');
+$('submitAnswer').classList.toggle('hidden',actualMode==='mc');
+$('submitAnswer').textContent='Prüfen';
+$('submitAnswer').onclick=submitTyped;
+if(actualMode==='mc')renderChoices();else setTimeout(()=>$('answerInput').focus(),80)}                          
+                          
 function correctTargets(){return answerTargets(current,current._dir).map(norm)}
 function renderChoices(){const correct= current._dir==='sv-en'?(current.en||current.de):(current.sv||current.base);let distractors=shuffle(words.filter(w=>w.id!==current.id).map(w=>current._dir==='sv-en'?(w.en||w.de):(w.sv||w.base)).filter(Boolean).filter(x=>norm(x)!==norm(correct)));const options=shuffle([correct,...[...new Set(distractors)].slice(0,3)]);$('choices').innerHTML='';options.forEach(option=>{const b=document.createElement('button');b.className='choice';b.textContent=option;b.onclick=()=>check(option,b);$('choices').append(b)})}
 function check(value,button){if(answered)return;const ok=correctTargets().includes(norm(value));answered=true;const s=st(current);if(ok){s.correct++;s.level=Math.min(5,s.level+1);s.lastWrong=false;s.due=Date.now()+[0,1,3,7,14,30][s.level]*86400000}else{s.wrong++;s.level=Math.max(0,s.level-1);s.lastWrong=true;s.due=Date.now()+60000}setSt(current,s);const fb=$('feedback');fb.classList.remove('hidden');fb.classList.toggle('bad',!ok);fb.textContent=ok?'Richtig! Bra jobbat.':`Noch nicht. Richtig: ${current._dir==='sv-en'?(current.en||current.de):current.sv}`;if(button){document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(norm(b.textContent)===correctTargets()[0])b.classList.add('correct')});if(!ok)button.classList.add('wrong')}$('answerInput').disabled=true;
-if(actualMode==='mc'){
-  $('answerInput').classList.add('hidden');
-}
-                             $('submitAnswer').textContent='Weiter →';
-                             $('submitAnswer').onclick=next;
-                             $('choices').querySelectorAll('button').forEach(b=>b.onclick=()=>{});refreshStats()}
+
+$('submitAnswer').classList.remove('hidden');
+$('submitAnswer').textContent='Weiter →';
+$('submitAnswer').onclick=next;
+$('choices').querySelectorAll('button').forEach(b=>b.onclick=()=>{});refreshStats()}                             
+                             
 function next(){currentIndex++;$('submitAnswer').textContent='Prüfen';$('submitAnswer').onclick=submitTyped;renderQuestion()}
 function submitTyped(){if(answered){next();return}const v=$('answerInput').value;if(!v.trim())return;check(v)}
+
 $('submitAnswer').onclick=submitTyped;$('answerInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitTyped()});
+document.addEventListener('keydown',e=>{if(answered&&e.key==='Enter'&&!$('quiz').classList.contains('hidden')){e.preventDefault();next()}});
+  
 $('skipQuestion').onclick=()=>{currentIndex++;renderQuestion()};$('endQuiz').onclick=finish;
 function finish(){$('quiz').classList.add('hidden');$('quizResult').classList.remove('hidden');const correct=queue.reduce((n,w)=>n+(st(w).correct>0?1:0),0);$('quizResult').innerHTML=`<p class="eyebrow">RUNDENENDE</p><h2>Gut gemacht!</h2><p class="muted">Du hast ${Math.min(currentIndex,queue.length)} von ${queue.length} Karten bearbeitet. Dein Lernstand wurde gespeichert.</p><button class="primary full" id="again">Neue Runde starten</button>`;$('again').onclick=()=>start(currentKind);refresh()}
 function refreshStats(){$('statTotal').textContent=words.length;$('statLearned').textContent=words.filter(w=>st(w).level>=4).length;$('statDue').textContent=words.filter(w=>st(w).due&&st(w).due<=Date.now()).length}
